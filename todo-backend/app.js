@@ -1,3 +1,4 @@
+
 /*
  * Name: TODO-App-Backend
  * Description: TODO-App-Backend with Node.js, Express, MongoDB
@@ -5,52 +6,54 @@
  * Version: v1.0.0
  * Date: 14/6/2022
  * Last Modified: 14/6/2022
- *
  */
 
-// imports modules & dependencies
+// Imports modules & dependencies
 const express = require("express");
 const env = require("dotenv");
 const favicon = require("serve-favicon");
 const mongoose = require("mongoose");
-var path = require("path");
-var cors = require("cors");
+const path = require("path");
+const cors = require("cors");
 
-// imports routes, middleware, and configs
+// Imports routes, middleware, and configs
 const todos = require("./src/routes/todos.route");
-const { notFoundRoute, errorHandler } = require("./src/configs/errorHandler");
+const {
+  notFoundRoute,
+  errorHandler,
+} = require("./src/configs/errorHandler");
 
-// loads environment variables from .env file
+const connectDatabase = require("./src/db/connect");
+
+// Loads environment variables from .env file
 env.config();
 
-// initializes express app
+// Initializes Express app
 const app = express();
 
-// application database connection establishment
-const connectDatabase = require("./src/db/connect");
-connectDatabase();
-
-// corss-origin-allow-all
+// CORS middleware
 app.use(cors());
 
-// sets favicon in routes
+// Favicon
 app.use(favicon(path.join(__dirname, "public", "favicon.ico")));
 
-// sets static folder
+// Static folder
 app.use(express.static(path.join(__dirname, "public")));
 
-// parse requests of content-type - application/json
+// Parse JSON requests
 app.use(express.json());
 
-// parse requests of content-type - application/x-www-form-urlencoded
+// Parse URL-encoded requests
 app.use(express.urlencoded({ extended: true }));
 
-// sets default route
+// Default route
 app.get("/", (req, res) => {
-  res.status(200).json({ message: "Welcome to TODO Node.js application backend." });
+  res.status(200).json({
+    message: "Welcome to TODO Node.js application backend.",
+  });
 });
 
-// Health Check logic 
+// Health check
 app.get("/health", (req, res) => {
   if (mongoose.connection.readyState === 1) {
     return res.status(200).json({
@@ -65,17 +68,30 @@ app.get("/health", (req, res) => {
   });
 });
 
-
-// todos api routes
+// TODO API routes
 app.use(process.env.APP_API_PREFIX, todos);
 
-// 404 - not found error handler
+// 404 handler
 app.use(notFoundRoute);
 
-// error handler
+// Error handler
 app.use(errorHandler);
 
-// app listens to defined port
-app.listen(process.env.APP_PORT, () => {
-  console.log("TODO-App backend server running on: " + process.env.APP_BASE_URL);
-});
+// Start application only after database connection
+const startServer = async () => {
+  try {
+    await connectDatabase();
+
+    app.listen(process.env.APP_PORT, () => {
+      console.log(
+        "TODO-App backend server running on: " +
+        process.env.APP_BASE_URL
+      );
+    });
+  } catch (error) {
+    console.error("Failed to start application:", error.message);
+    process.exit(1);
+  }
+};
+
+startServer();

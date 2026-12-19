@@ -1,27 +1,17 @@
-// external modules import
+
 const mongoose = require("mongoose");
 
 const connectionString = process.env.MONGO_URI;
 
 const connectDatabase = async () => {
   try {
-    await mongoose
-      .connect(connectionString, {
-        useNewUrlParser: true,
-        useUnifiedTopology: true,
-        // useCreateIndex: true, // for mongoose 6.x
-        // useFindAndModify: false, // for mongoose 6.x
-      })
-      .then(() => {
-        console.log("Connected to MongoDB database successfully.");
-      })
-      .catch((error) => {
-        console.log("Error connecting to MongoDB: ", error.message);
-        throw Error; // added on 10th sept for healtchecks
-        
-      });
+    await mongoose.connect(connectionString);
+
+    console.log("Connected to MongoDB database successfully.");
   } catch (error) {
-    console.log("Database connection error: ", error.message);
+    console.error("Database connection error:", error.message);
+
+    throw error;
   }
 };
 
