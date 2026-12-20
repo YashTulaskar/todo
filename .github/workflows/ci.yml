@@ -52,6 +52,8 @@ jobs:
           context: ./todo-backend
           push: false
           tags: todo-backend:ci
+          cache-from: type-gha
+          cache-to: type-gha,mode=max
 
       - name: Build frontend image
         uses: docker/build-push-action@v6
@@ -59,3 +61,5 @@ jobs:
           context: ./todo-fronted
           push: false
           tags: todo-frontend:ci
+          cache-from: type-gha
+          cache-to: type-gha,mode=max
