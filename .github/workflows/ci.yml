@@ -1,4 +1,4 @@
-name: Frontend CI
+name: Todo Application CI
 
 on:
   push:
@@ -35,3 +35,27 @@ jobs:
       - name: Build frontend
         working-directory: ./todo-fronted
         run: npm run build
+
+  docker-build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build backend image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./todo-backend
+          push: false
+          tags: todo-backend:ci
+
+      - name: Build frontend image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./todo-fronted
+          push: false
+          tags: todo-frontend:ci
