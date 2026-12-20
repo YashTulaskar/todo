@@ -48,6 +48,7 @@ jobs:
         uses: docker/setup-buildx-action@v3
 
       - name: Build backend image
+        id: build_backend
         uses: docker/build-push-action@v6
         with:
           context: ./todo-backend
@@ -72,6 +73,7 @@ jobs:
         run: docker images
 
       - name: Scan backend image
+        if: always() && steps.build_backend.outcome == 'success'
         uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: todo-backend:ci
