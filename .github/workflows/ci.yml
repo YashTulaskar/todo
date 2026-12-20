@@ -58,6 +58,7 @@ jobs:
           cache-to: type=gha,scope=backend,mode=max
 
       - name: Build frontend image
+        id: build_frontend
         uses: docker/build-push-action@v6
         with:
           context: ./todo-fronted
